@@ -16,9 +16,4 @@ packer {
 locals {
   build_password = "P@ssw0rd!"
   winrm_username = "Administrator"
-
-  template_vmids = {
-    "2022" = 9022
-    "2025" = 9025
-  }
 }

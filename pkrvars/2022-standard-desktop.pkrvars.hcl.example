@@ -1,12 +1,12 @@
-vm_os_version            = "2025"
-vm_os_edition            = "SERVERDATACENTER"
-vm_name                  = "win2025-desktop-tpl"
-vm_template_vmid         = 9025
+vm_os_version            = "2022"
+vm_os_edition            = "SERVERSTANDARD"
+vm_name                  = "win2022-std-desktop-tpl"
+vm_template_vmid         = 9122
 vm_disk_size             = "50G"
 vm_cpu_cores             = 2
 vm_memory                = 8192
 
-vm_boot_iso              = "local:iso/SERVER_2025_EVAL_x64FRE_en-us.iso"
+vm_boot_iso              = "local:iso/SERVER_2022_EVAL_x64FRE_en-us.iso"
 vm_virtio_iso            = "local:iso/virtio-win.iso"
 
 proxmox_url              = "https://pve01.lan:8006/api2/json"

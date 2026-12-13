@@ -1,6 +1,6 @@
 # Two named source blocks let `packer build -only=proxmox-iso.winXXXX_desktop`
-# pick the variant; both read the same variables, so the active pkrvars file
-# drives the concrete ISO / vmid / edition values.
+# pick the Windows version; both read the same variables, so the active pkrvars file
+# drives the concrete ISO / vmid / edition values (Datacenter and Standard share a source).
 
 source "proxmox-iso" "win2025_desktop" {
   proxmox_url              = var.proxmox_url
@@ -14,7 +14,7 @@ source "proxmox-iso" "win2025_desktop" {
   template_name        = var.vm_name
   template_description = "Packer build ${formatdate("YYYYMMDD", timestamp())}\n\nWindows Server ${var.vm_os_version} ${var.vm_os_edition}\n\n${regex("[^/]+$", var.vm_boot_iso)}"
   pool                 = "Templates"
-  tags                 = "packer;windows;win${var.vm_os_version};desktop"
+  tags                 = "packer;windows;win${var.vm_os_version};${lower(trimprefix(var.vm_os_edition, "SERVER"))};desktop"
 
   machine    = "q35"
   bios       = "ovmf"
@@ -64,9 +64,14 @@ source "proxmox-iso" "win2025_desktop" {
     iso_storage_pool = var.proxmox_iso_storage_pool
     unmount          = true
     cd_files = [
-      "./autounattend/${var.vm_os_version}-desktop/Autounattend.xml",
       "./scripts/pre-build/*",
     ]
+    cd_content = {
+      "Autounattend.xml" = templatefile("./autounattend/${var.vm_os_version}-desktop/Autounattend.xml.pkrtpl", {
+        os_version = var.vm_os_version
+        os_edition = var.vm_os_edition
+      })
+    }
   }
 
   additional_iso_files {
@@ -109,7 +114,7 @@ source "proxmox-iso" "win2022_desktop" {
   template_name        = var.vm_name
   template_description = "Packer build ${formatdate("YYYYMMDD", timestamp())}\n\nWindows Server ${var.vm_os_version} ${var.vm_os_edition}\n\n${regex("[^/]+$", var.vm_boot_iso)}"
   pool                 = "Templates"
-  tags                 = "packer;windows;win${var.vm_os_version};desktop"
+  tags                 = "packer;windows;win${var.vm_os_version};${lower(trimprefix(var.vm_os_edition, "SERVER"))};desktop"
 
   machine    = "q35"
   bios       = "ovmf"
@@ -159,9 +164,14 @@ source "proxmox-iso" "win2022_desktop" {
     iso_storage_pool = var.proxmox_iso_storage_pool
     unmount          = true
     cd_files = [
-      "./autounattend/${var.vm_os_version}-desktop/Autounattend.xml",
       "./scripts/pre-build/*",
     ]
+    cd_content = {
+      "Autounattend.xml" = templatefile("./autounattend/${var.vm_os_version}-desktop/Autounattend.xml.pkrtpl", {
+        os_version = var.vm_os_version
+        os_edition = var.vm_os_edition
+      })
+    }
   }
 
   additional_iso_files {

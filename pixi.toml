@@ -23,10 +23,14 @@ scripts = ["tools/load-env.sh"]
 [tasks]
 init = "packer init ."
 fmt = "packer fmt -recursive ."
-validate-2025 = "packer validate -var-file=pkrvars/2025-desktop.pkrvars.hcl ."
-validate-2022 = "packer validate -var-file=pkrvars/2022-desktop.pkrvars.hcl ."
-build-2025 = "./build.sh 2025-desktop"
-build-2022 = "./build.sh 2022-desktop"
+validate-2025-datacenter = "packer validate -var-file=pkrvars/2025-datacenter-desktop.pkrvars.hcl ."
+validate-2025-standard = "packer validate -var-file=pkrvars/2025-standard-desktop.pkrvars.hcl ."
+validate-2022-datacenter = "packer validate -var-file=pkrvars/2022-datacenter-desktop.pkrvars.hcl ."
+validate-2022-standard = "packer validate -var-file=pkrvars/2022-standard-desktop.pkrvars.hcl ."
+build-2025-datacenter = "./build.sh 2025-datacenter-desktop"
+build-2025-standard = "./build.sh 2025-standard-desktop"
+build-2022-datacenter = "./build.sh 2022-datacenter-desktop"
+build-2022-standard = "./build.sh 2022-standard-desktop"
 
 [pypi-dependencies]
 proxmoxer = ">=2.3.0, <3"

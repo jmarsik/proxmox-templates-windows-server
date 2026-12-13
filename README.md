@@ -1,6 +1,6 @@
 # Proxmox templates for Windows Server
 
-Packer automation that builds cloud-init-ready **Windows Server 2022 Desktop** and **Windows Server 2025 Desktop** templates on **Proxmox VE 9** using **Cloudbase-Init**.
+Packer automation that builds cloud-init-ready **Windows Server 2022 Desktop** and **Windows Server 2025 Desktop** templates, each in Datacenter and Standard edition, on **Proxmox VE 9** using **Cloudbase-Init**.
 
 Cloned VMs get hostname, admin user password, SSH public keys, network config and more from Proxmox's cloud-init drive automatically.
 
@@ -26,12 +26,14 @@ cp .env.example .env
 $EDITOR .env  # set PKR_VAR_proxmox_api_username and PKR_VAR_proxmox_api_token with your Proxmox API token credentials
 
 # first time per variant
-cp pkrvars/2025-desktop.pkrvars.hcl.example pkrvars/2025-desktop.pkrvars.hcl
+cp pkrvars/2025-datacenter-desktop.pkrvars.hcl.example pkrvars/2025-datacenter-desktop.pkrvars.hcl
 # set proxmox_url, node, storage, username, network bridge, ISOs, template parameters
-$EDITOR pkrvars/2025-desktop.pkrvars.hcl
+$EDITOR pkrvars/2025-datacenter-desktop.pkrvars.hcl
 
-./build.sh 2025-desktop  # or: pixi run build-2025
-./build.sh 2022-desktop  # or: pixi run build-2022
+./build.sh 2025-datacenter-desktop  # or: pixi run build-2025-datacenter
+./build.sh 2025-standard-desktop    # or: pixi run build-2025-standard
+./build.sh 2022-datacenter-desktop  # or: pixi run build-2022-datacenter
+./build.sh 2022-standard-desktop    # or: pixi run build-2022-standard
 ```
 
 This produces a Proxmox template with `vmid` and `vm_name` specified in `pkrvars/*.pkrvars.hcl`.
@@ -91,7 +93,7 @@ slmgr.vbs /dlv
 slmgr.vbs /upk
 ```
 
-Modern Windows Server ISO images (2022, 2025) contain multiple editions, and the edition is selected during template creation by Packer (see `pkrvars/*.pkrvars.hcl` variable `vm_os_edition`).
+Modern Windows Server ISO images (2022, 2025) contain multiple editions, and the edition is selected during template creation by Packer (see `pkrvars/*.pkrvars.hcl` variable `vm_os_edition`, which fills `/IMAGE/NAME` in `autounattend/*/Autounattend.xml.pkrtpl`). Datacenter and Standard variants use the same ISO.
 
 The product key given when activating the cloned VM will automatically switch variant to Retail, MAK or KMS, depending on the type of the key, so you can use the same template for all three activation types.
 
