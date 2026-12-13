@@ -1,6 +1,5 @@
 #!/usr/bin/env bash
 # Load secrets from .env into pixi-activated shell.
-set -euo pipefail
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 ENV_FILE="$ROOT/.env"
