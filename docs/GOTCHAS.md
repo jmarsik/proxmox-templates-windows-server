@@ -23,3 +23,13 @@ Diagnose: `C:\Windows\System32\Sysprep\Panther\setupact.log` (directory listings
 open; read the content). Fix: `disable-winrm-do-sysprep.ps1` stops EdgeUpdate for the run (startup type unchanged),
 removes only non-provisioned per-user AppX packages and runs sysprep with `/quiet`. Do not remove all AppX
 packages: inbox apps fail to uninstall and Explorer can break.
+
+## Template half-generalized: Packer stopped the VM while sysprep was still running
+
+Symptom (seen on Server 2025): a clone asks to change the Administrator password at logon, Cloudbase-Init never ran
+(service still Manual, no logs), the desktop is black (Explorer and ShellHost crash). In the clone
+`HKLM\SYSTEM\Setup\Status\UnattendPasses` shows specialize and oobeSystem 0, `ImageState` is
+`IMAGE_STATE_UNDEPLOYABLE`, and `C:\Windows\System32\Sysprep\Panther\setupact.log` of the build run stops in the
+middle of generalize, exactly 120 s after it started. Cause: the last `shell-local` provisioner waited a fixed
+120 s; then Packer stopped the VM itself. Generalize on 2025 takes longer. Fix: the provisioner polls the Proxmox
+API until the VM is stopped. Such a clone cannot be repaired; rebuild the template.

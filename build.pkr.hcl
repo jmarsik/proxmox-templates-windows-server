@@ -97,14 +97,21 @@ build {
     timeout = "1h"
   }
 
-  # Poor man's way of waiting for sysprep to complete, which can take some time.
-  # Previous provisioner tears down WinRM, so Packer loses connection.
-  # This just waits for the VM to complete sysprep and then shutdown on its own,
-  #  which Packer then detects and continues correctly.
+  # Waits until sysprep shuts the VM down on its own, polling the Proxmox API.
+  # Previous provisioner tears down WinRM, so Packer loses connection. Once this provisioner ends,
+  #  Packer stops the VM itself, which would cut sysprep off: a fixed pause (120 s) was too short
+  #  for generalize on Windows Server 2025 and left a half-generalized template (specialize and OOBE
+  #  never ran in clones, so neither did Cloudbase-Init).
   provisioner "shell-local" {
-    pause_before = "120s"
+    environment_vars = [
+      "PVE_URL=${var.proxmox_url}/nodes/${var.proxmox_node}/qemu/${var.vm_template_vmid}/status/current",
+      "PVE_AUTH=PVEAPIToken=${var.proxmox_username}=${var.proxmox_api_token}",
+      "CURL_INSECURE=${var.proxmox_skip_tls_verify ? "-k" : ""}",
+    ]
     inline = [
-      "echo 'Waiting for VM to complete sysprep and shutdown completed.'",
+      "echo 'Waiting for the VM to complete sysprep and shut down...'",
+      "for i in $(seq 0 240); do status=$(curl -sf $CURL_INSECURE -H \"Authorization: $PVE_AUTH\" \"$PVE_URL\" | jq -r .data.status); [ \"$status\" = stopped ] && { echo \"VM stopped after $((i * 15)) s, sysprep completed.\"; exit 0; }; [ $i -gt 0 ] && [ $((i % 4)) -eq 0 ] && echo \"Still waiting for sysprep to shut the VM down: $((i * 15)) s (VM status: $status)\"; sleep 15; done",
+      "echo 'VM did not stop within 1 hour; sysprep probably failed (see C:\\Windows\\System32\\Sysprep\\Panther\\setupact.log).' >&2; exit 1",
     ]
   }
 
