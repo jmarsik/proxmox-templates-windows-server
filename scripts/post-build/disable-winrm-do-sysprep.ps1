@@ -14,13 +14,28 @@
 
 $ErrorActionPreference = 'Stop'
 
+# EdgeUpdate registers Microsoft.MicrosoftEdge.Stable for the logged-on user only, and sysprep /generalize
+# then fails (0x80073cf2: installed for a user, but not provisioned for all users). Stop it for this run only:
+# the startup type and tasks stay, so clones keep updating Edge.
+Get-Service edgeupdate, edgeupdatem -ErrorAction SilentlyContinue | Stop-Service -Force
+Get-Process MicrosoftEdgeUpdate -ErrorAction SilentlyContinue | Stop-Process -Force
+# Remove only apps installed for a user but not provisioned (the check sysprep fails on);
+# removing all AppX packages breaks inbox apps.
+$provisioned = (Get-AppxProvisionedPackage -Online).PackageName
+Get-AppxPackage -AllUsers |
+    Where-Object { $_.PackageFullName -notin $provisioned -and -not $_.IsFramework -and $_.SignatureKind -ne 'System' } |
+    ForEach-Object {
+        Write-Host "Removing $($_.PackageFullName) (installed for a user, not provisioned)"
+        Remove-AppxPackage -Package $_.PackageFullName -AllUsers
+    }
+
 Write-Host "Tearing down WinRM HTTPS listener and certificate..."
 & winrm delete "winrm/config/Listener?Address=*+Transport=HTTPS" 2>$null
 Get-ChildItem Cert:\LocalMachine\My | Where-Object { $_.Subject -match "CN=$env:COMPUTERNAME" } | Remove-Item -Force
 Write-Host "WinRM HTTPS listener and certificate removed."
 
 Write-Host "Performing sysprep..."
-& "$env:WinDir\System32\Sysprep\sysprep.exe" /generalize /oobe /shutdown /unattend:C:\Windows\System32\Sysprep\unattend.xml
+& "$env:WinDir\System32\Sysprep\sysprep.exe" /generalize /oobe /shutdown /quiet /unattend:C:\Windows\System32\Sysprep\unattend.xml
 
 # At the end this script deletes itself, so that it's not left in the image.
 Remove-Item -Path $MyInvocation.MyCommand.Path -Force -ErrorAction SilentlyContinue
