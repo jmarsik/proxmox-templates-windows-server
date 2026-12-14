@@ -20,13 +20,17 @@ $ErrorActionPreference = 'Stop'
 Get-Service edgeupdate, edgeupdatem -ErrorAction SilentlyContinue | Stop-Service -Force
 Get-Process MicrosoftEdgeUpdate -ErrorAction SilentlyContinue | Stop-Process -Force
 # Remove only apps installed for a user but not provisioned (the check sysprep fails on);
-# removing all AppX packages breaks inbox apps.
+# removing all AppX packages breaks inbox apps. NonRemovable ones (e.g. DesktopAppInstaller on Server 2025)
+# cannot be removed (0x80070032) and do not block sysprep. A failed removal only warns: sysprep itself reports
+# a package that really blocks it.
 $provisioned = (Get-AppxProvisionedPackage -Online).PackageName
 Get-AppxPackage -AllUsers |
-    Where-Object { $_.PackageFullName -notin $provisioned -and -not $_.IsFramework -and $_.SignatureKind -ne 'System' } |
+    Where-Object { $_.PackageFullName -notin $provisioned -and -not $_.IsFramework -and -not $_.NonRemovable -and $_.SignatureKind -ne 'System' } |
     ForEach-Object {
-        Write-Host "Removing $($_.PackageFullName) (installed for a user, not provisioned)"
-        Remove-AppxPackage -Package $_.PackageFullName -AllUsers
+        $name = $_.PackageFullName
+        Write-Host "Removing $name (installed for a user, not provisioned)"
+        try { Remove-AppxPackage -Package $name -AllUsers }
+        catch { Write-Warning "Could not remove ${name}: $($_.Exception.Message)" }
     }
 
 Write-Host "Tearing down WinRM HTTPS listener and certificate..."
