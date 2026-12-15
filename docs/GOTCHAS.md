@@ -33,3 +33,11 @@ Symptom (seen on Server 2025): a clone asks to change the Administrator password
 middle of generalize, exactly 120 s after it started. Cause: the last `shell-local` provisioner waited a fixed
 120 s; then Packer stopped the VM itself. Generalize on 2025 takes longer. Fix: the provisioner polls the Proxmox
 API until the VM is stopped. Such a clone cannot be repaired; rebuild the template.
+
+## Server 2025: recovery partition after C: blocks extending C: in clones
+
+Symptom: a clone with a grown disk cannot extend C: (Extend Volume greyed out); the unallocated space sits behind
+the WinRE recovery partition. Cause: Server 2025 setup puts the recovery partition after C: (2022 does not create
+one). Fix: `remove-recovery-partition.ps1` runs during the 2025 build: `reagentc /disable`, deletes the partition
+(`delete partition override` in diskpart), extends C:, `reagentc /enable`. With no recovery partition left,
+`reagentc /enable` keeps WinRE on C: (`C:\Recovery\WindowsRE`).

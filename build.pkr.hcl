@@ -74,6 +74,13 @@ build {
     timeout = "1h"
   }
 
+  # Windows Server 2025 setup creates a recovery (WinRE) partition right after C:, which blocks extending C:
+  #  in clones with a grown disk. Keep WinRE on C: and drop the partition, as on Windows Server 2022.
+  provisioner "powershell" {
+    only   = ["proxmox-iso.win2025_desktop"]
+    script = "./scripts/post-build/remove-recovery-partition.ps1"
+  }
+
   provisioner "breakpoint" {
     disable = true
     note = "before disabling of WinRM and doing sysprep"
