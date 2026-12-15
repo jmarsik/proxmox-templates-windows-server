@@ -18,7 +18,7 @@ source "proxmox-iso" "win2025_desktop" {
 
   machine    = "q35"
   bios       = "ovmf"
-  cpu_type   = "x86-64-v4"
+  cpu_type   = "host"
   cores      = var.vm_cpu_cores
   memory     = var.vm_memory
   os         = "win11"
@@ -118,7 +118,7 @@ source "proxmox-iso" "win2022_desktop" {
 
   machine    = "q35"
   bios       = "ovmf"
-  cpu_type   = "x86-64-v4"
+  cpu_type   = "host"
   cores      = var.vm_cpu_cores
   memory     = var.vm_memory
   os         = "win11"
